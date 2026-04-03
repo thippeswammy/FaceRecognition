@@ -1,154 +1,87 @@
-# Face Recognition System
+# Face Recognition With Auto-Tagging (Dynamic)
 
-This repository contains the code for a Face Recognition System that allows for the collection, training, and
-recognition of faces. The project uses Python, and the OpenCV library to implement the face recognition functionality.
-It can detect and recognize multiple faces from live video input.
+This subsystem provides a high-speed, zero-training registration system. It uses **One-Shot Learning** to recognize faces instantly and features an **Auto-Tagging** engine that leverages depth data from an Intel RealSense camera to register new users dynamically.
 
-## Table of Contents
+---
 
-- [Project Overview](#project-overview)
-- [Features](#features)
-- [Setup](#setup)
-- [Usage](#usage)
-- [Contributing](#contributing)
-- [License](#license)
+## 🛠️ Key Features
+- **Auto-Tagging**: Automatically registers unknown individuals as `personX` when they come within a specific depth range (e.g., 0.5 meters).
+- **One-Shot Learning**: Uses 128-dimensional biometric encodings to match faces against a database without needing a neural network training loop.
+- **Intel RealSense Integration**: Utilizes RGB + Depth alignment for distance-based logic.
+- **Kalman Filter Tracking**: Ensures smooth, non-jittery bounding boxes for a premium UI experience.
+- **Voice Feedback**: Asynchronous Text-to-Speech (TTS) greetings for recognized individuals.
 
-## Project Overview
+---
 
-This project implements a face recognition system using computer vision and machine learning. The system can collect
-face data, train a model, and recognize faces in real-time using a camera.
+## 🚀 How It Works
 
-The Face Recognition System provides a command-line tool for face collection, training, and recognition. The system
-recognizes multiple persons, and its training dataset is structured in YOLO format. The facial recognition system can be
-customized for specific use cases.
+### 1. Registration Logic
+The system loads baseline images from `known_faces/` and previously auto-tagged images from `AutoTagKnow/`. It calculates their 128D encodings on startup.
 
-The project is designed to work with video input or image files, and it includes functionality for augmenting the
-dataset with random transformations for improved training accuracy.
+### 2. Auto-Tagging Engine
+When an unknown face is detected:
+1. The system checks the **Depth (Z)** distance from the camera.
+2. If the person is within the threshold defined in `ConfigFile.json` (e.g., 0.6m), it captures their face crop.
+3. The crop is saved to `AutoTagKnow/` and the person is instantly added to the runtime memory.
 
-## Features
+---
 
-- **Data Collection**: Collect face images and organize them into a dataset.
-- **Face Detection**: Detect faces in real-time using a YOLO model.
-- **Face Recognition**: Recognize faces and classify them based on a trained model.
-- **Text-to-Speech**: Provides audio feedback during data collection and recognition processes.
-- **Train/Test Split**: Automatically splits collected data into training, validation, and test sets.
+## 🎮 Usage
 
-## Setup
-
-### Prerequisites
-
-- Python 3.x
-- OpenCV
-- PyTorch
-- YOLOv8
-- pyttsx3
-
-### Requirements
-
-- Python 3.9 or 3.10
-- ultralytics
-- pyttsx3
-- argparse
-- OpenCV
-- NumPy
-
-### Installation
-
-1. Clone this repository:
-
-   ```bash
-   git clone https://github.com/thippeswammy/FaceRecognition.git
-   cd FaceRecognition
-   ```
-
-2. Install the required dependencies by running:
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-### requirements.txt
-
-```plaintext
-opencv-python==4.5.5.64
-ultralytics
-pyttsx3
-argparse
-```
-### File Structure
-
+### Primary Entry Point (RealSense)
+Run this script for the full experience including depth-sensing and auto-tagging:
 ```bash
-FaceRecognitionSystem/
-│
-├── CollectedDataset/              # Directory for collected face images
-├── TrainingDataSetForClassification/ # Directory for training datasets
-├── runs/                           # Directory for model runs and weights
-├── Register.py                    # Main script for running the face recognition system
-└── requirements.txt               # Required Python packages
+python recognizeByIntelRealSenseWithAutoTage.py
 ```
 
-## Usage
-
-### Face Collection
-
-To collect faces and organize them for training, run the following command:
-
+### Standard Recognition
+For standard Intel RealSense recognition without auto-tagging:
 ```bash
-python Register.py --persons <person1> <person2> --test-cases <dataset_directory>
+python recognizeByIntelRealSense.py
 ```
 
-This will collect images of the specified person and store them in the specified output directory.
-
-### Example:
-
+### Webcam Support
+For basic recognition using a standard webcam (No depth/auto-tagging):
 ```bash
-python Register.py --persons ajaySir thippeswamy --test-cases case1
+python recognize.py
 ```
 
-This will collect face data for ajaySir and thippeswamy in the 'CollectedDataset/case1'.
+---
 
-### Training the Model
+## 📂 Script Definitions
 
-Once you have collected faces, you can train the face recognition model using:
+- **`recognizeByIntelRealSenseWithAutoTage.py`**: The flagship script implementing the full pipeline.
+- **`recognizeByIntelRealSense.py`**: Standard recognition using depth for ROI but no new registration.
+- **`recognize.py`**: Lightweight webcam-based inference.
+- **`ConfigFile.json`**: Configuration for confidence thresholds, depth limits, and greeting messages.
 
+## ⚙️ Configuration (`ConfigFile.json`)
+
+The system's behavior can be tuned through `ConfigFile.json`. Key parameters include:
+
+- **`ENABLE_AUTO_TAG`**: Set to `"True"` to enable the automatic registration of unknown individuals.
+- **`DepthCon`**: The distance threshold (in meters) for auto-tagging. People must be within this range to be registered.
+- **`Conf`**: Recognition confidence threshold (Euclidean distance). Lower values are stricter.
+- **`reset_timing`**: Seconds before the system "resets" its speech queue for a specific person to avoid greeting spam.
+- **`welcome_messages`**: A mapping of names to custom text-to-speech greetings.
+
+---
+
+## ⚙️ Technical Specifications
+- **Face Detection**: HOG (Histogram of Oriented Gradients) with Linear SVM.
+- **Face Encoding**: ResNet-based CNN trained on 3M+ images to produce 128D vectors.
+- **Comparison**: Euclidean distance (Match threshold < 0.6).
+- **Tracking**: 4-state OpenCV Kalman Filter.
+
+---
+
+## 📁 Directory Structure
 ```bash
-python Register.py --train --test-cases <dataset_directory>
+FaceRecognitionWithAutoTagging/
+├── AutoTagKnow/      # Dynamically registered face images
+├── known_faces/      # Manually enrolled face images
+├── ConfigFile.json   # System thresholds and parameters
+└── ...
 ```
 
-### Example:
-
-```bash
-python Register.py --train --test-cases case1
-```
-
-### Face Recognition
-
-After training, run this command to start recognizing faces:
-
-```bash
-python Register.py --find --test-cases <dataset_directory>
-```
-
-## Contributing
-
-If you'd like to contribute to this project, feel free to submit a pull request. For major changes, please open an issue
-first to discuss what you'd like to change.
-
-### Steps to Contribute
-
-
-1. Fork the repository.
-2. Create a new branch.
-3. Make your changes.
-4. Commit your changes.
-5. Push to your fork.
-6. Create a pull request.
-
-### Next plain
-
-the input should support the images video, camera, streaming..
-You can also use live video from your webcam by running:
-
-```bash
-python Register.py --input webcam
-```
+[Return to Root README](../README.md)

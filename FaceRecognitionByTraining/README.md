@@ -1,154 +1,65 @@
-# Face Recognition System
+# Face Recognition By Training (Static YOLO)
 
-This repository contains the code for a Face Recognition System that allows for the collection, training, and
-recognition of faces. The project uses Python, and the OpenCV library to implement the face recognition functionality.
-It can detect and recognize multiple faces from live video input.
+This subsystem implements a robust, supervised learning pipeline for face recognition. It uses **YOLOv8** for high-accuracy face detection and a custom-trained YOLOv8 classifier to identify specific individuals.
 
-## Table of Contents
+---
 
-- [Project Overview](#project-overview)
-- [Features](#features)
-- [Setup](#setup)
-- [Usage](#usage)
-- [Contributing](#contributing)
-- [License](#license)
+## 🛠️ Features
+- **Deterministic Classification**: High precision for pre-enrolled individuals.
+- **Robust Detection**: Powered by `yolov8m-face.pt`, capable of spotting faces in complex backgrounds.
+- **Data Augmentation**: Automatically enhances training data with rotations, hue tweaks, and scaling.
+- **Hardware Triggers**: Supports physical output (e.g., door locks) via `communication.py` and Raspberry Pi GPIO.
 
-## Project Overview
+---
 
-This project implements a face recognition system using computer vision and machine learning. The system can collect
-face data, train a model, and recognize faces in real-time using a camera.
+## 🔄 Workflow
 
-The Face Recognition System provides a command-line tool for face collection, training, and recognition. The system
-recognizes multiple persons, and its training dataset is structured in YOLO format. The facial recognition system can be
-customized for specific use cases.
-
-The project is designed to work with video input or image files, and it includes functionality for augmenting the
-dataset with random transformations for improved training accuracy.
-
-## Features
-
-- **Data Collection**: Collect face images and organize them into a dataset.
-- **Face Detection**: Detect faces in real-time using a YOLO model.
-- **Face Recognition**: Recognize faces and classify them based on a trained model.
-- **Text-to-Speech**: Provides audio feedback during data collection and recognition processes.
-- **Train/Test Split**: Automatically splits collected data into training, validation, and test sets.
-
-## Setup
-
-### Prerequisites
-
-- Python 3.x
-- OpenCV
-- PyTorch
-- YOLOv8
-- pyttsx3
-
-### Requirements
-
-- Python 3.9 or 3.10
-- ultralytics
-- pyttsx3
-- argparse
-- OpenCV
-- NumPy
-
-### Installation
-
-1. Clone this repository:
-
-   ```bash
-   git clone https://github.com/thippeswammy/FaceRecognition.git
-   cd FaceRecognition
-   ```
-
-2. Install the required dependencies by running:
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-### requirements.txt
-
-```plaintext
-opencv-python==4.5.5.64
-ultralytics
-pyttsx3
-argparse
-```
-### File Structure
-
+### 1. Data Collection
+Collect face crops for specific individuals. This will save images to the `CollectedDataset/` directory.
 ```bash
-FaceRecognitionSystem/
-│
-├── CollectedDataset/              # Directory for collected face images
-├── TrainingDataSetForClassification/ # Directory for training datasets
-├── runs/                           # Directory for model runs and weights
-├── Register.py                    # Main script for running the face recognition system
-└── requirements.txt               # Required Python packages
+python Register.py --persons <person1> <person2> --test-cases <case_name>
 ```
+*Example:* `python Register.py --persons alice bob --test-cases office_staff`
 
-## Usage
-
-### Face Collection
-
-To collect faces and organize them for training, run the following command:
-
+### 2. Model Training
+Train the classification model using the collected dataset. This process splits data into 80/10/10 (Train/Val/Test) and runs the fine-tuning.
 ```bash
-python Register.py --persons <person1> <person2> --test-cases <dataset_directory>
+python Register.py --train --test-cases <case_name>
 ```
 
-This will collect images of the specified person and store them in the specified output directory.
-
-### Example:
-
+### 3. Inference (Recognition)
+Run the real-time recognition loop. If a person is tracked consistently for over 50 frames, it can trigger a physical signal.
 ```bash
-python Register.py --persons ajaySir thippeswamy --test-cases case1
+python Register.py --find --test-cases <case_name>
 ```
 
-This will collect face data for ajaySir and thippeswamy in the 'CollectedDataset/case1'.
+---
 
-### Training the Model
+## 📂 Script Definitions
 
-Once you have collected faces, you can train the face recognition model using:
+- **`Register.py`**: The primary CLI tool that wraps collection, training, and finding logic.
+- **`FaceDataCollector.py`**: Handles frame capture and face cropping during registration.
+- **`FaceTraining.py`**: Orchestrates the YOLOv8 classification training loop.
+- **`FaceTesting.py`**: The core inference engine that combines detection and classification.
+- **`communication.py`**: Manages serial/GPIO communication for external hardware triggers.
+- **`Augmentation.py`**: utilities for diversifying the training dataset.
 
+---
+
+## 📦 Models Used
+- **Detection**: `yolov8m-face.pt` (Medium model for reliable face localization).
+- **Classification**: `yolov8n-cls.pt` (Nano model for efficient real-time identification).
+
+---
+
+## 📁 Directory Structure
 ```bash
-python Register.py --train --test-cases <dataset_directory>
+FaceRecognitionByTraining/
+├── CollectedDataset/              # Raw face crops per person
+├── TrainingDataSetForClassification/ # Organized Train/Val/Test sets
+├── runs/                           # YOLO training artifacts and weights
+├── Register.py                    # Main CLI entry point
+└── ...
 ```
 
-### Example:
-
-```bash
-python Register.py --train --test-cases case1
-```
-
-### Face Recognition
-
-After training, run this command to start recognizing faces:
-
-```bash
-python Register.py --find --test-cases <dataset_directory>
-```
-
-## Contributing
-
-If you'd like to contribute to this project, feel free to submit a pull request. For major changes, please open an issue
-first to discuss what you'd like to change.
-
-### Steps to Contribute
-
-
-1. Fork the repository.
-2. Create a new branch.
-3. Make your changes.
-4. Commit your changes.
-5. Push to your fork.
-6. Create a pull request.
-
-### Next plain
-
-the input should support the images video, camera, streaming..
-You can also use live video from your webcam by running:
-
-```bash
-python Register.py --input webcam
-```
+[Return to Root README](../README.md)
