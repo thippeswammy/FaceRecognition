@@ -42,3 +42,13 @@
 /FaceRecognitionWithAutoTagging/recognizeByIntelRealSenseWithAutoTage.spec
 /FaceRecognitionWithAutoTagging/known_faces/Vamsidhar.png
 /.idea/profiles_settings.xml
+
+# Python & Build Artifacts
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+build/
+dist/
+*.spec
+.venv
