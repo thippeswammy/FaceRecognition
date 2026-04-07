@@ -14,11 +14,15 @@ The project is divided into two independent subsystems based on their technical 
 *   **Key Features**: One-Shot learning, Intel RealSense Depth filtering, Kalman Filter tracking, and Text-to-Speech (TTS).
 *   **Technologies**: `face_recognition` (ResNet-128D), `dlib`, OpenCV, Intel RealSense SDK.
 
+![Auto-Tagging Demo](./assets/auto_tagging.gif)
+
 ### 2. [FaceRecognitionByTraining (Static)](./FaceRecognitionByTraining/README.md)
-*   **Purpose**: High-accuracy face classification via traditional neural network training.
-*   **Best for**: Rigorous security, employee attendance, and physical access control.
-*   **Key Features**: Custom dataset collection, data augmentation, YOLOv8 fine-tuning, and Raspberry Pi integration.
-*   **Technologies**: YOLOv8 (Face Detection & Classification), Ultralytics, PyTorch.
+* **Purpose**: High-accuracy face classification via traditional neural network training.
+* **Best for**: Rigorous security, employee attendance, and physical access control.
+* **Key Features**: Custom dataset collection, data augmentation, YOLOv8 fine-tuning, and Raspberry Pi integration.
+* **Technologies**: YOLOv8 (Face Detection & Classification), Ultralytics, PyTorch.
+
+![Training Demo](./assets/training.gif)
 
 ---
 
