@@ -13,16 +13,6 @@
       "height": 720,
       "duration": 10.83,
       "hasAudio": false
-    },
-    {
-      "type": "video",
-      "src": "face_recognition_auto_training.mp4",
-      "poster": "face_recognition_auto_training.poster.webp",
-      "title": "Face Recognition \u2014 Automated Data Collection & Supervised Training",
-      "width": 1280,
-      "height": 720,
-      "duration": 10.83,
-      "hasAudio": false
     }
   ]
 }
