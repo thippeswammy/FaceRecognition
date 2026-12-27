@@ -6,7 +6,7 @@ This repository implements a versatile Face Recognition System featuring two dis
 
 ### Demo
 
-![Demo](./assets/demo.gif)
+[![One-Shot Face Recognition Demo — Click to watch HD video](assets/portfolio/face_recognition_auto_tagging.poster.webp)](https://thippeswammy.github.io/FaceRecognition/#demos)
 
 ## 🚀 Project Overview
 
